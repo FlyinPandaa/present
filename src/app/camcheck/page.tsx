@@ -331,7 +331,7 @@ export default function CamCheckPage() {
         Keep Present in its own window beside Zoom so alerts arrive on time.
       </div>
 
-      <section className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_500px] lg:px-8">
+      <section className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_420px] lg:px-8">
         <StudentTable
           students={session.students}
           query={query}

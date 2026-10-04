@@ -399,3 +399,11 @@ Deferred:
 
 Open questions:
 - None for P7.
+
+Post-milestone polish (2026-10-04):
+- Quick-add now accepts one flag reason per student at a time. Number keys and
+  status chips replace the current choice rather than accumulating multiple
+  choices; persisted `statuses` remains an array for compatibility with
+  existing local pilot sessions.
+- The quick-add field keeps its accessible outer focus ring without showing a
+  second inner outline.

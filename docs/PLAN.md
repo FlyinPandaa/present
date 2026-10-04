@@ -136,8 +136,8 @@ work; a second tab shows the read-only warning.
 `lib/names.ts` (nickname in parentheses, else first name; normalize; near
 match by small edit distance, ignoring the parenthetical) with unit tests.
 Search bar: filters as you type, Enter adds (duplicate → open existing row;
-near-match → "Same person?"), `/` focuses it, number keys 1–5 toggle
-statuses, Enter confirms, Esc cancels. Edit name. Student table with filter
+near-match → "Same person?"), `/` focuses it, number keys 1–5 choose one
+status, Enter confirms, Esc cancels. Edit name. Student table with filter
 tabs (All, In workflow, Waiting room, Exception, Removed — "Mine" is dropped in
 the pilot), counts, urgency sort, "New" meta for 5 minutes after adding.
 Selecting a row fills the detail panel; empty states per DESIGN.md.
@@ -171,7 +171,7 @@ initial prompt + standard or vehicle ending), move notice, waiting room
 (transition time + timer length), rounded up to the next minute, as `:07`;
 the group waiting room message uses the latest re-admit time. Editable `:XX`
 chip and per-copy edits. Staff hint under Prompt 1 with the session's waiting
-room minutes. Multi-status template picker. Quick replies menu. Copy with
+room minutes. Quick replies menu. Copy with
 `navigator.clipboard.writeText` and a select-text fallback.
 **Done when:** unit tests snapshot every message for a sample student, and
 the `:XX` math is tested, including rollover (7:58:30 + 3:00 → `:02`).

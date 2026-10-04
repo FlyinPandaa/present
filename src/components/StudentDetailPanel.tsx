@@ -71,7 +71,7 @@ export function StudentDetailPanel({
 
   if (!student) {
     return (
-      <aside className="flex min-h-72 items-center justify-center rounded-[14px] border border-border bg-surface px-8 text-center xl:sticky xl:top-5 xl:h-[calc(100vh-116px)]">
+      <aside className="flex min-h-[266px] items-center justify-center rounded-[14px] border border-border bg-surface px-8 py-8 text-center xl:sticky xl:top-5 xl:self-start">
         <div>
           <p className="text-sm font-semibold text-text-2">Select a student</p>
           <p className="mt-1 text-xs text-text-muted">

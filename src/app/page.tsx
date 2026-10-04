@@ -88,7 +88,7 @@ export default function StartPage() {
       <section className="relative isolate flex min-h-[calc(100vh-3.5rem)] items-center justify-center overflow-hidden px-5 py-12">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(circle_at_top,#e6f4f2_0%,transparent_68%)] opacity-80"
+          className="absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(circle_at_top,#e6f4f2_0%,transparent_68%)] opacity-80 dark:hidden"
         />
 
         <div className="w-full max-w-xl">

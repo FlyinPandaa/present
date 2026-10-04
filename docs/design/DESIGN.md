@@ -107,8 +107,8 @@ name + role, and the partner ("Ari R. (LTF) · with Sam K. (TFM)").
 the table live. Enter on a name with no exact match adds the student and
 shows the status chips; near-match asks "Same person?". `/` focuses it from
 anywhere (not while typing in another field). Status chips show number keys
-1–5: Off camera, Out of frame, Phone, Moving vehicle, Distracted. Multi-select;
-Enter confirms.
+1–5: Off camera, Out of frame, Phone, Moving vehicle, Distracted. Choose one
+reason; Enter confirms.
 
 **Filter tabs:** segmented control with counts; active tab white with shadow.
 

@@ -344,7 +344,7 @@ Every step below is done by staff in Zoom. Staff click in Present to record
 it, which starts the next timer.
 
 1. **Flag** — cam-parsing staff quick-add the student (or pick an existing
-   row) and choose one or more statuses (multi-select). The student is
+   row) and choose one status. The student is
    claimed by that staff member.
    Notification: *"Prompt 1 ready for [name] — copy and send now."*
 2. **Prompt 1** — staff copy the status's Prompt 1 message and send it as a
@@ -475,8 +475,9 @@ Never store a countdown value; always derive remaining time from
 `now - timer_started_at`.
 
 ## Student status field
-Multi-select — a student can hold more than one status. Any status (or
-combination) starts the workflow. Status names match CodePath's official
+Choose one status for each flag. The selected status starts the workflow and
+determines the message template and workflow path. Status names match
+CodePath's official
 messaging:
 - **Off camera** (Prompt 1 step adds the "Ask to Turn On Camera" reminder)
 - **Out of frame** (on camera but not fully visible: blocked, too dark,
@@ -487,9 +488,8 @@ messaging:
 - **Distracted** (on camera but not engaged) — CodePath has no separate
   template, so it **uses the Out of frame message**.
 
-When multiple statuses are active, the app asks the staff member **which
-status's template** to use. No auto-merged messages. If Moving vehicle is one
-of the active statuses, default to the vehicle path.
+Each new flag records one status and uses that status's template. Moving
+vehicle uses the vehicle path.
 
 ## Message templates
 These are CodePath's official messages. Copy them exactly, including emoji

@@ -40,7 +40,7 @@ export function QuickAdd({
 }: QuickAddProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [choosingStatuses, setChoosingStatuses] = useState(false);
-  const [selectedStatuses, setSelectedStatuses] = useState<StudentStatus[]>([]);
+  const [selectedStatus, setSelectedStatus] = useState<StudentStatus | null>(null);
   const [nearMatchId, setNearMatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,7 +77,7 @@ export function QuickAdd({
 
   const resetAdd = () => {
     setChoosingStatuses(false);
-    setSelectedStatuses([]);
+    setSelectedStatus(null);
     setNearMatchId(null);
     setError(null);
   };
@@ -86,11 +86,7 @@ export function QuickAdd({
     if (readOnly || !query.trim()) return;
     setChoosingStatuses(true);
     setError(null);
-    setSelectedStatuses((current) =>
-      current.includes(status)
-        ? current.filter((value) => value !== status)
-        : [...current, status],
-    );
+    setSelectedStatus(status);
   };
 
   const openExisting = (studentId: string) => {
@@ -121,8 +117,8 @@ export function QuickAdd({
 
   const confirmAdd = () => {
     const name = query.trim();
-    if (!name || selectedStatuses.length === 0) {
-      setError("Choose at least one status with keys 1–5.");
+    if (!name || !selectedStatus) {
+      setError("Choose one reason with keys 1–5.");
       return;
     }
 
@@ -130,7 +126,7 @@ export function QuickAdd({
       displayName: name,
       parsedName: parsePreferredName(name),
       normalizedName: normalizeName(name),
-      statuses: selectedStatuses,
+      statuses: [selectedStatus],
     });
     onQueryChange("");
     resetAdd();
@@ -175,7 +171,7 @@ export function QuickAdd({
                 }
               }}
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-placeholder"
+              className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-placeholder focus-visible:outline-none"
               placeholder={
                 readOnly
                   ? "Search students in this read-only tab"
@@ -211,7 +207,7 @@ export function QuickAdd({
 
         <div className="flex flex-wrap justify-center gap-2">
           {STATUS_OPTIONS.map((status) => {
-            const selected = selectedStatuses.includes(status.value);
+            const selected = selectedStatus === status.value;
             return (
               <button
                 key={status.value}
@@ -241,7 +237,7 @@ export function QuickAdd({
             </span>
           ) : choosingStatuses ? (
             <span className="text-text-muted">
-              Select one or more statuses, then press Enter to add.
+              Choose one reason, then press Enter to add.
             </span>
           ) : null}
         </div>
