@@ -75,6 +75,11 @@ type Student = {
 
 type Event = { id: string; studentId?: string; type: string; at: string; data?: object };
 ```
+- **Product terminology:** the user-facing outcome is **Exception**, not
+  Cleared. The existing Phase 0 persistence identifiers (`cleared`,
+  `clearedType`, `clearedNote`, and the `clear` action) are legacy internal
+  names only; UI copy, accessibility labels, documentation, and exports MUST
+  say Exception. They may remain internal until a deliberate schema migration.
 - All times are ISO UTC strings. `timerEndsAt` is computed once at the
   transition and stored; the UI derives remaining time from it.
 - Keep keys namespaced (`present:session:<id>`, `present:current`).
@@ -86,13 +91,13 @@ type Event = { id: string; studentId?: string; type: string; at: string; data?: 
 | Action | From | To | Timer set |
 |---|---|---|---|
 | add + flag (statuses) | new, or `resolved` | `flagged` (flagCount +1) | none, due now |
-| re-flag cleared | `cleared` | `flagged` (after "already cleared" confirm) | none |
+| re-flag Exception | `cleared` | `flagged` (after "already marked Exception" confirm) | none |
 | prompt1_sent | `flagged` | `prompt1_sent` | prompt1S |
 | prompt2_sent | `prompt1_sent` | `prompt2_sent` | prompt2S |
 | moved_to_wr | `prompt2_sent` (not vehicle) | `waiting_room` | waitingRoomS |
 | admitted | `waiting_room` | `returned` | observeS |
 | resolve | any active stage | `resolved` | cleared |
-| clear (type, note) | any active stage or new | `cleared` | cleared |
+| mark Exception (type, note) | any active stage or new | `cleared` | cleared |
 | remove | `returned`; or `prompt2_sent` if vehicle | `removed` | cleared |
 | remove_now_safety | any active stage, vehicle only | `removed` (`removedVehicleEarly`) | cleared |
 
@@ -122,7 +127,8 @@ Header per DESIGN.md (no user/partner names; show a PRACTICE badge when
 practice mode is on). Settings dialog (four timers, your name, practice
 mode). "Open in another tab" guard. End session → confirm → download
 `.xlsx` (stub file until P7 is fine) → 10-minute "Reopen" banner → clear.
-Auto-end after 3 hours.
+Auto-end after 3 hours. Each successful reopen adds exactly 1 hour to the
+persisted auto-end deadline while preserving the original `startedAt` value.
 **Done when:** start, refresh (state survives), end, reopen, and clear all
 work; a second tab shows the read-only warning.
 
@@ -132,7 +138,7 @@ match by small edit distance, ignoring the parenthetical) with unit tests.
 Search bar: filters as you type, Enter adds (duplicate → open existing row;
 near-match → "Same person?"), `/` focuses it, number keys 1–5 toggle
 statuses, Enter confirms, Esc cancels. Edit name. Student table with filter
-tabs (All, In workflow, Waiting room, Cleared, Removed — "Mine" is dropped in
+tabs (All, In workflow, Waiting room, Exception, Removed — "Mine" is dropped in
 the pilot), counts, urgency sort, "New" meta for 5 minutes after adding.
 Selecting a row fills the detail panel; empty states per DESIGN.md.
 **Done when:** adding 30 fake students stays fast, and typing in the search
@@ -140,16 +146,21 @@ bar never loses focus while timers tick.
 
 ### P3 · Workflow engine & detail panel
 `machine.ts` with a unit test for every table row (allowed, denied, repeat
-no-op, vehicle path, re-flag after resolve and after clear). Detail panel:
+no-op, vehicle path, re-flag after resolve and after Exception). Detail panel:
 step tracker (vehicle path hides Waiting room and Return), countdown,
-overdue as "+m:ss" in red, the stage's action buttons, Resolved, Mark cleared
+overdue as "+m:ss" in red, the stage's action buttons, Resolved, Mark exception
 (type + optional note with the "no medical details" helper text), Remove /
 Remove now (safety). One primary action button per row in the table.
+Progress steps are keyboard-accessible buttons for editable sessions. Choosing
+a different step requires confirmation, records `stage_corrected` without
+fabricating prompt-sent events, preserves prior history, and restarts the
+selected step's timer from the correction time. Outcome opens a choice of
+Resolved, Exception, or Removed; vehicle cases omit Waiting room and Return.
 10-second grace window: if the user copied or focused this student's
 message within the last 10 seconds when a timer hits, delay that alert 10
 seconds with a visible countdown.
 **Done when:** fake students can be taken through every path: standard →
-removed, standard → resolved, vehicle → removed early, cleared, and
+removed, standard → resolved, vehicle → removed early, Exception, and
 resolved → re-flagged → starts at Prompt 1.
 
 ### P4 · Messages
@@ -186,9 +197,12 @@ per-line copy and "Copy all".
 observe timers.
 
 ### P7 · Export & rehearsal
-`export/xlsx.ts` with the columns in SPEC (ET timestamps, Cleared Y/N + note,
-no cleared type; staff column = "Your name" setting or blank; the total
-time-in-session column is omitted). File name:
+`export/xlsx.ts` with the columns in SPEC. The first ten columns use the exact
+staff-facing order: Session Date, Student Name, Reason, TF, 1st Check-in,
+1st Check-in Timestamp, 2nd Check-in, 2nd Check-in Timestamp, Handoff Status,
+and TF Notes. Timestamps are ET; the TF value is the "Your name" setting or
+blank; no exception type is exported; and the total time-in-session column is
+omitted. Additional audit columns may follow the required ten. File name:
 `present_<meetingId>_<YYYY-MM-DD>.xlsx`. Dark theme toggle. Accessibility
 pass (real buttons and labels, focus rings, `aria-live` toasts,
 `prefers-reduced-motion`). Playwright smoke test with fake names in practice

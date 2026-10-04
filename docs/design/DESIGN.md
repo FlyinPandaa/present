@@ -34,10 +34,10 @@ detail panel becomes a slide-over drawer). Phones are out of scope.
 ├ Search band ─ "Search or add a student" bar (760px, centered) + status chips 1–5 ┤
 ├───────────────────────────────────────────────┬──────────────────────────────────┤
 │ Filter tabs (All · In workflow · Waiting room │ Selected student panel (500px)   │
-│   · Mine · Cleared · Removed)                 │  name, status line, countdown    │
+│   · Mine · Exception · Removed)               │  name, status line, countdown    │
 │ Student table (sorted by urgency)             │  step tracker (6 steps)          │
 │                                               │  message card + Copy / Sent      │
-│ ┌ Waiting room queue ┐ ┌ Removal log ┐        │  Mark cleared · Resolved         │
+│ ┌ Waiting room queue ┐ ┌ Removal log ┐        │  Mark exception · Resolved       │
 │ └────────────────────┘ └─────────────┘        │  Quick replies                   │
 └───────────────────────────────────────────────┴──────────────────────────────────┘
 ```
@@ -71,7 +71,7 @@ Status tones (text / background):
 | amber | `#93370D` | `#FEF0C7` | prompted / waiting / flagged; `:XX` highlight |
 | purple | `#5925DC` | `#EBE9FE` | waiting room (solid button `#5925DC`, card bg `#FAFAFF`, border `#D9D6FE`) |
 | green | `#067647` | `#DCFAE6` | resolved (outline button border `#75E0A7`) |
-| blue | `#175CD3` | `#D1E9FF` | cleared |
+| blue | `#175CD3` | `#D1E9FF` | Exception |
 | gray | `#475467` | `#EAECF0` | removed |
 
 Dark theme (toggle): derive from the Ops Console concept — bg `#0D1117`,
@@ -113,12 +113,12 @@ Enter confirms.
 **Filter tabs:** segmented control with counts; active tab white with shadow.
 
 **Student table columns** (grid `2fr 1.5fr 1.25fr 1.2fr 0.7fr 1.55fr`, rows
-50px): Student (name + "1st flag"/"2nd flag"/"New"/"Cleared" meta) · Status ·
+50px): Student (name + "1st flag"/"2nd flag"/"New"/"Exception" meta) · Status ·
 Stage pill (tone colored) · Next (e.g. "Prompt 2 due", "Admit at :40") ·
 Timer (mono, tone colored; "now" when due; overdue shows "+0:12" in red) ·
 Owner/action ("You" or initials, plus the one primary action button when
 it's yours). Clicking a row selects it. Sort: overdue first, then soonest
-timer, then flagged-no-timer, then resolved/cleared/removed at the bottom.
+timer, then flagged-no-timer, then resolved/Exception/removed at the bottom.
 
 **Selected student panel:** name, "status · Nth flag · last step time",
 countdown top-right (mono 30px, "until Prompt 2"), step tracker bars
@@ -127,7 +127,7 @@ Prompt 2 → Waiting room → Return → Outcome (vehicle path hides Waiting roo
 and Return). Message card: title ("Prompt 2 · ready to send"), the message
 rendered with `:XX` as a highlighted, clickable/editable chip, "Copy message"
 (primary) and "Sent · start 3:00" (secondary). The staff hint (Prompt 1 only)
-sits under the message in small muted text. Then "Mark cleared" and
+sits under the message in small muted text. Then "Mark exception" and
 "Resolved" (and "Remove now (safety)" for Moving vehicle, "Remove" after
 return). Then "Student replied? Quick replies" rows with "Copy reply".
 

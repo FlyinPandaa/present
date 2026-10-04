@@ -20,7 +20,7 @@ The first build is a **local, single-user pilot** for the owner to try in one
 or two real class sessions before anything is deployed. Where this section
 conflicts with anything below, **this section wins**. Everything below that
 isn't listed here as deferred still applies (workflow, timers, messages,
-quick replies, cleared, vehicle path, waiting room queue, removal log,
+quick replies, exceptions, vehicle path, waiting room queue, removal log,
 export, design).
 
 **In the pilot**
@@ -52,8 +52,10 @@ export, design).
 - **Session end:** "End session" (confirm) immediately **downloads the
   `.xlsx`** to the laptop (generated in the browser with `exceljs`). The data
   stays for **10 minutes** with a "Reopen" option (reopening and ending again
-  downloads a fresh file), then is cleared from `localStorage`. Auto-end
-  after 3 hours is checked on load and on each tick. There is no Session
+  downloads a fresh file), then is cleared from `localStorage`. Every
+  successful reopen extends the session's existing auto-end deadline by
+  exactly **1 hour** without changing the original session start time. Auto-end
+  after 3 hours, plus any reopen extensions, is checked on load and on each tick. There is no Session
   Exports page in the pilot. The downloaded file is the record.
 - **Timers in a background window:** browsers slow timers in hidden tabs
   (Chrome can delay them to once a minute), which would make alerts late.
@@ -148,7 +150,7 @@ per-session delegation in Present. Managers assign the `lieutenant` role.
 
 **`lieutenant`**: Runs the Re-Engagement Workflow. Can flag and claim
 students, copy message templates, record every workflow step (prompts,
-waiting room move, admit, removal), mark students cleared or resolved, and
+waiting room move, admit, removal), mark students as Exception or Resolved, and
 change timer settings. Receives notifications for students they've claimed.
 
 **`manager`**: Everything `lieutenant` can do, plus: starts/manages sessions,
@@ -207,8 +209,8 @@ Then:
   to finish recording last steps. A manager can reopen an ended session during
   those 10 minutes if it was ended by mistake.
 - Session activity data is then cleared from Supabase tables.
-- No cross-session student history is retained — flag counts, cleared
-  modifications, and status history reset with each new session.
+- No cross-session student history is retained — flag counts, approved
+  exceptions, and status history reset with each new session.
 
 ## Adding students (Quick-add)
 
@@ -228,7 +230,7 @@ Present.
 - **Duplicate check:** if the typed name matches a student already in the
   session (case- and spacing-insensitive, and ignoring the nickname part),
   Present opens that student's existing row instead of creating a second one.
-  Their flag history, claim, and cleared status carry over. If it's a
+  Their flag history, claim, and Exception status carry over. If it's a
   near-match (e.g. "Jon Smith" vs "John Smith"), Present asks "Same person?"
   before adding.
 - Staff can **edit a name** after adding it (typos happen fast in class).
@@ -292,13 +294,13 @@ stay fast and readable if it grows large.
 
 ### Default view
 The student list shows everyone added this session (name, current status,
-pipeline stage, flag count badge, claiming staff member, cleared badge),
+pipeline stage, flag count badge, claiming staff member, Exception badge),
 sorted with the most urgent timers at the top. It includes:
 - **Search bar** to find a student by name
 - **Filter: In workflow** — students currently in the pipeline
 - **Filter: In waiting room**
 - **Filter: Mine** — students I've claimed
-- **Filter: Cleared** — students with a cleared modification
+- **Filter: Exception** — students with a verified approved exception
 - **Filter: Removed**
 
 ### Claiming
@@ -389,6 +391,22 @@ it, which starts the next timer.
 Staff can mark a student **Resolved** at any stage before removal. This stops
 all timers.
 
+### Correcting an accidentally recorded step
+Every numbered item in the progress tracker is interactive for staff with
+edit access. Selecting a different step MUST show a confirmation before the
+student's tracked stage changes. This is a correction control for missed or
+accidental clicks; it does not perform any action in Zoom.
+
+- Previous events remain in the audit history.
+- The correction records a dedicated `stage_corrected` event with the prior
+  and corrected stages; it MUST NOT create a false Prompt 1 or Prompt 2 sent
+  event.
+- Correcting to a timed step starts that step's full timer from the correction
+  time. Correcting to Flagged stops the current timer.
+- Moving-vehicle cases cannot be corrected into Waiting room or Return.
+- Selecting Outcome asks staff to choose Resolved, Exception, or Removed.
+- Read-only users can see the tracker but cannot change it.
+
 ### Moving vehicle path
 Students flagged **Moving vehicle** follow a shorter path with **no waiting
 room**:
@@ -406,10 +424,10 @@ driving. Rows with this status show a **"Remove now (safety)"** action at
 every stage. Every removal records a time and produces the delivery thread log
 line.
 
-Do not confuse this with a *stationary* vehicle, which is a cleared
-modification (below).
+Do not confuse this with a *stationary* vehicle, which can be a verified
+exception (below).
 
-### Cleared modifications
+### Exceptions
 Some students have approved exceptions to the engagement standards:
 - **ADA accommodation**
 - **Two devices** — the computer's webcam/mic doesn't work, so a second device
@@ -417,22 +435,27 @@ Some students have approved exceptions to the engagement standards:
 - **Stationary vehicle** — the student may be asked to show their background
   to confirm
 
+**Resolved** means the student corrected the flagged issue during the
+session. **Exception** means staff verified that no correction or further
+workflow action is required because an approved accommodation or another
+permitted situation applies.
+
 Staff can send a normal re-focus prompt, and once they've verified the
-student falls under a cleared modification, they mark the student
-**Cleared** with the modification type. This:
+student falls under an approved exception, they mark the student
+**Exception** with the exception type. This:
 - exits the workflow (stops all timers)
-- shows a **Cleared** badge on the row for the rest of the session, so other
+- shows an **Exception** badge on the row for the rest of the session, so other
   staff don't restart the workflow
-- shows a warning if anyone tries to flag a cleared student again (they can
+- shows a warning if anyone tries to flag an Exception student again (they can
   still override if something new comes up)
 
-When marking a student Cleared, staff can add an optional **free-text note**
+When marking a student Exception, staff can add an optional **free-text note**
 (e.g. "Confirmed two-device setup, phone is camera").
 
 **Privacy:** ADA accommodations are sensitive. The row badge shows only
-"Cleared." The modification type is visible only on the student's detail view
-to cam-parsing staff and managers. The export includes **Cleared (Y/N)** and
-the **note**, not the modification type. The note field shows helper text
+"Exception." The exception type is visible only on the student's detail view
+to cam-parsing staff and managers. The export includes **Exception (Y/N)** and
+the **note**, not the exception type. The note field shows helper text
 reminding staff not to enter medical or disability details.
 
 ### Keep in mind (from CodePath's workflow)
@@ -626,7 +649,7 @@ to grab water / my charger, etc."**
 > for today?
 
 If the student then joins with their phone as the camera, staff mark them
-**Cleared → Two devices**.
+**Exception → Two devices**.
 
 **Student says: "That won't work for me today, can I get an exemption? I
 really want to be here."**
@@ -644,9 +667,9 @@ really want to be here."**
 The quick replies list should be easy to extend. More replies will be added
 later.
 
-### Cleared modification messages
-CodePath has no separate template for cleared modifications. Marking a
-student Cleared records it (with an optional note); no message is required.
+### Exception messages
+CodePath has no separate template for approved exceptions. Marking a student
+Exception records it (with an optional note); no message is required.
 
 ## Notification system
 
@@ -703,17 +726,39 @@ Triggered automatically **10 minutes after** the session ends (manual End
 session or auto-end), server-side, whether or not anyone is connected. The file is stored in
 **Supabase Storage**.
 
-**Columns (one row per student who was flagged, cleared, or removed):**
+**Columns (one row per student who was flagged, marked Exception, or removed):**
+
+The workbook MUST begin with these staff-facing columns, using the exact
+labels and order confirmed for the pilot spreadsheet:
+
+1. Session Date
+2. Student Name
+3. Reason
+4. TF
+5. 1st Check-in
+6. 1st Check-in Timestamp
+7. 2nd Check-in
+8. 2nd Check-in Timestamp
+9. Handoff Status
+10. TF Notes
+
+For the pilot, `TF` is the optional **Your name** setting (blank when the
+setting is blank), each check-in value records whether its corresponding
+prompt was sent, the paired timestamp comes from that prompt event,
+`Handoff Status` records the student's end-of-session outcome, and `TF Notes`
+uses the optional staff note when one was recorded. Timestamp columns use
+**Eastern Time (ET)**. Additional audit columns may follow these ten columns.
+
 - Student full name
 - Status(es) flagged during session
 - Flag count
 - Prompt 1 / Prompt 2 sent timestamps
 - Moved to waiting room timestamp(s)
 - Admitted back timestamp(s)
-- Outcome: Resolved / Removed / Cleared / Still in workflow at session end
+- Outcome: Resolved / Removed / Exception / Still in workflow at session end
 - Removal timestamp (if removed) and whether it was a moving-vehicle early exit
-- Cleared (Y/N)
-- Cleared note (optional free text from staff)
+- Exception (Y/N)
+- Exception note (optional free text from staff)
 - Staff member who claimed / resolved / removed
 - (Phase 2) Total time in main session from Zoom join/leave data. In the
   MVP, present/absent decisions use Zoom's own attendance report plus the
@@ -783,7 +828,7 @@ and component details: `docs/design/DESIGN.md`. Reference markup:
   palette.
 - Status colors carry meaning: red = due now / removal decision (pulsing),
   amber = prompted/waiting, purple = in waiting room, green = resolved,
-  blue = cleared, gray = removed. Teal is the action color (buttons, focus).
+  blue = Exception, gray = removed. Teal is the action color (buttons, focus).
 - **IBM Plex Sans** for UI text, **IBM Plex Mono** for timers, `:XX` marks,
   and meeting IDs.
 - This is a live tool used while watching Zoom. Glanceability and clarity of
@@ -836,7 +881,7 @@ and component details: `docs/design/DESIGN.md`. Reference markup:
 - **Prototype/testing phase: fake student names only.** No real student data
   in Supabase or Vercel until CodePath confirms compliance.
 - ADA accommodation status is sensitive. Store and display the minimum needed
-  (see Cleared modifications).
+  (see Exceptions).
 - Before any live class, raise the Supabase + Vercel vendor question with
   CodePath management or their compliance contact.
 

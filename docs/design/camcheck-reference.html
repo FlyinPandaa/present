@@ -144,7 +144,7 @@ input::placeholder{color:#667085}
       </div>
 
       <div style="display: flex; gap: 8px;">
-        <button type="button" style="flex-grow: 1; height: 40px; background: #FFFFFF; color: #344054; border: 1px solid #D0D5DD; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600;">Mark cleared</button>
+        <button type="button" style="flex-grow: 1; height: 40px; background: #FFFFFF; color: #344054; border: 1px solid #D0D5DD; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600;">Mark exception</button>
         <button type="button" style="flex-grow: 1; height: 40px; background: #FFFFFF; color: #067647; border: 1px solid #75E0A7; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600;">Resolved</button>
       </div>
 
@@ -176,12 +176,12 @@ class Component extends DCLogic {
       { name: 'Jordan Lee', meta: '1st flag', status: 'Off camera', stage: 'Prompt 1 sent', next: 'Prompt 2 due', timer: '1:12', t: 'amber', owner: 'SK' },
       { name: 'Dev Patel', meta: '1st flag', status: 'Off camera', stage: 'Returned', next: 'Decide by :41', timer: '2:10', t: 'amber', owner: 'You', action: 'Resolve / remove' },
       { name: 'Elena Rossi', meta: '2nd flag', status: 'Out of frame', stage: 'Resolved', next: '—', timer: '', t: 'green', owner: 'You' },
-      { name: 'Hana Kim', meta: 'Cleared', status: 'Off camera', stage: 'Cleared', next: '—', timer: '', t: 'blue', owner: 'SK' },
+      { name: 'Hana Kim', meta: 'Exception', status: 'Off camera', stage: 'Exception', next: '—', timer: '', t: 'blue', owner: 'SK' },
       { name: 'Tariq Brown', meta: '1st flag', status: 'Off camera', stage: 'Removed 7:21', next: '—', timer: '', t: 'gray', owner: 'SK' }
     ].map((r) => ({ ...r, fg: tone[r.t][0], bg: tone[r.t][1], canAct: !!r.action, pulse: r.pulse || '', rowBg: r.on ? '#F0FAF8' : '#FFFFFF' }));
     const filters = [
       { label: 'All', count: 9, on: true }, { label: 'In workflow', count: 6 }, { label: 'Waiting room', count: 1 },
-      { label: 'Mine', count: 3 }, { label: 'Cleared', count: 1 }, { label: 'Removed', count: 1 }
+      { label: 'Mine', count: 3 }, { label: 'Exception', count: 1 }, { label: 'Removed', count: 1 }
     ].map((f) => ({ ...f, bg: f.on ? '#FFFFFF' : 'transparent', fg: f.on ? '#101828' : '#475467', shadow: f.on ? '0 1px 2px rgba(16,24,40,0.1)' : 'none' }));
     const labels = ['Flagged', 'Prompt 1', 'Prompt 2', 'Waiting room', 'Return', 'Outcome'];
     const steps = labels.map((label, i) => ({

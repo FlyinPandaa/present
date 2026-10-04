@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --present-bg: #ffffff;
+  --present-surface: #f8f9fb;
+  --present-subtle: #f2f4f7;
+  --present-border: #eaecf0;
+  --present-border-strong: #d0d5dd;
+  --present-text: #101828;
+  --present-text-2: #344054;
+  --present-text-muted: #475467;
+  --present-placeholder: #667085;
+  --present-accent: #0e7c74;
+  --present-accent-hover: #095e58;
+  --present-accent-tint: #e6f4f2;
+  --present-selected-row: #f0faf8;
+  --present-red: #b42318;
+  --present-red-bg: #fee4e2;
+  --present-amber: #93370d;
+  --present-amber-bg: #fef0c7;
+  --present-purple: #5925dc;
+  --present-purple-bg: #ebe9fe;
+  --present-green: #067647;
+  --present-green-bg: #dcfae6;
+  --present-blue: #175cd3;
+  --present-blue-bg: #d1e9ff;
+  --present-gray: #475467;
+  --present-gray-bg: #eaecf0;
+  color-scheme: light;
+}
+
+.dark {
+  --present-bg: #0d1117;
+  --present-surface: #161b22;
+  --present-subtle: #1d242d;
+  --present-border: #30363d;
+  --present-border-strong: #49515c;
+  --present-text: #e6edf3;
+  --present-text-2: #c9d1d9;
+  --present-text-muted: #9da7b3;
+  --present-placeholder: #8b949e;
+  --present-accent: #2aa198;
+  --present-accent-hover: #43b8ae;
+  --present-accent-tint: #123b39;
+  --present-selected-row: #123b39;
+  --present-red: #ff7b72;
+  --present-red-bg: rgb(255 123 114 / 15%);
+  --present-amber: #e3b341;
+  --present-amber-bg: rgb(227 179 65 / 15%);
+  --present-purple: #d2a8ff;
+  --present-purple-bg: rgb(210 168 255 / 15%);
+  --present-green: #56d364;
+  --present-green-bg: rgb(86 211 100 / 15%);
+  --present-blue: #79c0ff;
+  --present-blue-bg: rgb(121 192 255 / 15%);
+  --present-gray: #9da7b3;
+  --present-gray-bg: rgb(157 167 179 / 15%);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--present-bg);
+  --color-surface: var(--present-surface);
+  --color-subtle: var(--present-subtle);
+  --color-border: var(--present-border);
+  --color-border-strong: var(--present-border-strong);
+  --color-text: var(--present-text);
+  --color-text-2: var(--present-text-2);
+  --color-text-muted: var(--present-text-muted);
+  --color-placeholder: var(--present-placeholder);
+  --color-accent: var(--present-accent);
+  --color-accent-hover: var(--present-accent-hover);
+  --color-accent-tint: var(--present-accent-tint);
+  --color-selected-row: var(--present-selected-row);
+  --color-status-red: var(--present-red);
+  --color-status-red-bg: var(--present-red-bg);
+  --color-status-amber: var(--present-amber);
+  --color-status-amber-bg: var(--present-amber-bg);
+  --color-status-purple: var(--present-purple);
+  --color-status-purple-bg: var(--present-purple-bg);
+  --color-status-green: var(--present-green);
+  --color-status-green-bg: var(--present-green-bg);
+  --color-status-blue: var(--present-blue);
+  --color-status-blue-bg: var(--present-blue-bg);
+  --color-status-gray: var(--present-gray);
+  --color-status-gray-bg: var(--present-gray-bg);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--present-bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--present-bg);
+  color: var(--present-text);
+  font-family: var(--font-plex-sans), sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:where(button, input, textarea, select, summary, [role="button"]):focus-visible {
+  outline: 3px solid var(--present-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--present-accent-tint);
+  color: var(--present-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
