@@ -13,8 +13,8 @@ out/
 supabase/.temp/
 supabase/.branches/
 
-# personal Claude Code settings
-.claude/settings.local.json
+# local AI-tool settings
+.claude/
 
 # misc
 .DS_Store

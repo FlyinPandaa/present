@@ -819,8 +819,7 @@ UMPIRE and UPI are two distinct cards — never merge them into one copyable blo
 ## Design intent
 **Chosen design: "Combined" (concept 3 Next-Action Queue + Ops Console
 table, waiting room queue, and removal log).** Exact colors, fonts, layout,
-and component details: `docs/design/DESIGN.md`. Reference markup:
-`docs/design/camcheck-reference.html`.
+and component details: `docs/design/DESIGN.md`.
 
 - **Light theme is primary** (the chosen design). A dark theme is
   user-toggleable, stored in `localStorage` (per-user, per-device), built with

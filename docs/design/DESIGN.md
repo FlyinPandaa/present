@@ -4,12 +4,8 @@ The chosen design is **"Combined"**: concept 3 (Next-Action Queue) for the
 overall style, search bar, and student detail panel, plus the Ops Console's
 student table, waiting room queue, and removal log.
 
-- Reference markup: `docs/design/camcheck-reference.html`. It is a design-tool
-  file (it expects a `support.js` runtime and uses `{{ }}` template holes), so
-  it won't open cleanly in a browser. **Read it for layout, spacing, colors,
-  and copy**, then rebuild it as React components with Tailwind. Do not ship
-  or import it.
-- The mockup shows the **LTF's view** at 7:38 PM with fake students.
+- The implementation follows this guide's layout, spacing, colors, and copy.
+- UI examples use fake student names only.
 
 ## Local pilot differences (Phase 0)
 The pilot is single-user with no sign-in (see SPEC, "Current phase: local
