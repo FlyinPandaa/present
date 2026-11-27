@@ -10,10 +10,11 @@ export type WorkflowAction =
   | { type: "prompt2_sent" }
   | { type: "moved_to_wr" }
   | { type: "admitted" }
+  | { type: "return_message_sent" }
   | { type: "resolve" }
   | {
       type: "clear";
-      clearedType: NonNullable<Student["clearedType"]>;
+      clearedType?: NonNullable<Student["clearedType"]>;
       note?: string;
     }
   | { type: "remove" }
@@ -108,11 +109,21 @@ export function applyWorkflowAction(
       if (vehicle) return denied(student, "Moving-vehicle cases are never admitted from waiting.");
       if (student.stage === "waiting_room") {
         return applied(
-          startTimer(student, "returned", timerSeconds(settings, "observeS"), at),
+          stopTimer(student, "returned"),
           action.type,
         );
       }
       return alreadyOrDenied(student, action.type, ["returned", "removed"]);
+
+    case "return_message_sent":
+      if (student.stage === "returned" && !student.timerEndsAt) {
+        return applied(
+          startTimer(student, "returned", timerSeconds(settings, "observeS"), at),
+          action.type,
+        );
+      }
+      if (student.stage === "returned") return noop(student);
+      return denied(student, "return_message_sent is only allowed after a student is admitted.");
 
     case "resolve":
       if (student.stage === "resolved") return noop(student);
@@ -126,12 +137,11 @@ export function applyWorkflowAction(
       if (!ACTIVE_STAGES.has(student.stage)) {
         return denied(student, "Only an active workflow can be marked as an Exception.");
       }
+      const cleared = stopTimer(student, "cleared");
+      if (action.clearedType) cleared.clearedType = action.clearedType;
+      if (action.note?.trim()) cleared.clearedNote = action.note.trim();
       return applied(
-        {
-          ...stopTimer(student, "cleared"),
-          clearedType: action.clearedType,
-          clearedNote: action.note?.trim() || undefined,
-        },
+        cleared,
         action.type,
         { cleared: true, note: action.note?.trim() || undefined },
       );

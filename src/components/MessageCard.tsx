@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { copyText } from "@/lib/clipboard";
+import { copyChatText } from "@/lib/clipboard";
 import {
   buildMoveNotice,
   buildPrompt1,
@@ -97,7 +97,7 @@ function EditableMessage({
 
   const copy = async () => {
     onInteraction();
-    const copied = await copyText(draft);
+    const copied = await copyChatText(draft);
     setCopyState(copied ? "copied" : "failed");
   };
 
@@ -132,14 +132,18 @@ function EditableMessage({
         rows={Math.min(12, Math.max(5, draft.split("\n").length + 2))}
         className="mt-3 w-full resize-y rounded-[8px] border border-border bg-bg p-3 text-sm leading-5 text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
       />
-      {hint && <p className="mt-2 text-xs leading-5 text-text-muted">{hint}</p>}
       <div className="mt-3 flex items-center gap-3">
         <button type="button" onClick={() => void copy()} className="h-10 rounded-[8px] bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover">
-          {copyState === "copied" ? "Copied" : "Copy message"}
+          {copyState === "copied" ? "Copied" : "Copy only"}
         </button>
         {copyState === "failed" && <span role="alert" className="text-xs font-semibold text-status-red">Copy failed. Select the text and copy manually.</span>}
         {copyState === "copied" && <span role="status" className="text-xs font-semibold text-status-green">Ready to paste into Zoom.</span>}
       </div>
+      <details className="mt-2 text-xs leading-5 text-text-muted">
+        <summary className="cursor-pointer font-semibold text-accent">About copying and the workflow</summary>
+        <p className="mt-1">Copy only leaves the workflow and timer unchanged. Row prompt buttons copy the default message and start the timer.</p>
+        {hint && <p className="mt-1">{hint}</p>}
+      </details>
     </section>
   );
 }
@@ -189,7 +193,7 @@ function QuickReplies({ onInteraction }: { onInteraction: () => void }) {
                   type="button"
                   onClick={async () => {
                     onInteraction();
-                    if (await copyText(drafts[reply.id])) setCopiedId(reply.id);
+                    if (await copyChatText(drafts[reply.id])) setCopiedId(reply.id);
                   }}
                   className="shrink-0 rounded-[7px] border border-border px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-selected-row"
                 >

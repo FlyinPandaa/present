@@ -16,5 +16,10 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120_000,
+    env: {
+      ...process.env,
+      PRESENT_ACCESS_CODE_SECRET: "playwright-access-code-secret",
+      PRESENT_ACCESS_SESSION_SECRET: "playwright-access-session-secret",
+    },
   },
 });

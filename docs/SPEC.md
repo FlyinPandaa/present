@@ -370,7 +370,7 @@ it, which starts the next timer.
    message. It asks them to adjust and warns that without a change by the
    :XX mark they'll be removed for the day (auto-filled from the observation
    window). Recording
-   the return starts the **observation window** (default **3 minutes**,
+   the return starts the **observation window** (default **2 minutes**,
    configurable 2–3).
 7. **Outcome** —
    - **Adjusted** → staff mark **Resolved**. Timers stop and the student
@@ -383,10 +383,11 @@ it, which starts the next timer.
      that session. Their time in session up to that point determines present
      vs. absent.
 8. **Delivery thread log** — on removal, Present shows a one-click copyable
-   log line for the session's Slack delivery thread:
-   *"Removed: [Full name] at [h:mm AM/PM ET] — [status]."* Staff paste it into
-   Slack and attach any relevant screenshots there for IPM/Ops follow-up.
-   Present does not store screenshots.
+   report for the session's Slack delivery thread. It includes the student and
+   reason, first- and second-check-in timestamps, waiting-room move time,
+   return/final-reminder time, and removal time. It also reminds staff to take
+   and paste a screenshot of the student's camera situation directly into
+   Slack for IPM/Ops follow-up. Present does not store screenshots.
 
 Staff can mark a student **Resolved** at any stage before removal. This stops
 all timers.
@@ -685,12 +686,12 @@ Each is an in-app toast + sound ping.
 | Trigger | Notification |
 |---|---|
 | Student flagged | *"Prompt 1 ready for [name] — copy and send now"* (+ "Ask to Turn On Camera" if off camera) |
-| 30s before Prompt 2 is due | *"Prompt 2 due in 30s for [name]"* |
-| 30s before waiting room move is due | *"Move [name] to waiting room in 30s"* |
+| 10s before Prompt 2 is due | *"Prompt 2 due in 10s for [name]"* |
+| 10s before waiting room move is due | *"Move [name] to waiting room in 10s"* |
 | Student recorded as moved | *"Send the waiting room message now"* |
-| 30s before waiting room time ends | *"Admit [name] back in 30s"* |
+| 10s before waiting room time ends | *"Admit [name] back in 10s"* |
 | Student recorded as admitted | *"Send the return message to [name]"* |
-| 30s before observation window ends | *"Decide on [name]: resolved or remove"* |
+| 10s before observation window ends | *"Decide on [name] in 10s: resolved or remove"* |
 
 ### Manager notifications (all students)
 - **Admit-back due** for any student in the waiting room, grouped so a TFM can
@@ -709,8 +710,10 @@ under the student table, visible to **both LTFs and managers** (the LTF moves
 students to the waiting room too):
 - **Waiting room queue** — every student currently in the waiting room with a
   countdown to admit-back, "Copy waiting room message," and "Mark admitted"
-- **Removal log** — everyone removed this session, with time and copyable
-  delivery-thread lines ("Copy for Slack thread," plus "Copy all")
+- **Removal log** — everyone removed this session, with a copyable
+  delivery-thread report containing the reason and workflow timestamps, plus a
+  reminder to attach the camera screenshot in Slack ("Copy for Slack thread,"
+  plus "Copy all")
 - **In workflow** — the student table's "In workflow" filter
 
 **Manager-only:** multi-select bulk "Moved to waiting room" / "Admitted

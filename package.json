@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "access-code": "node scripts/show-access-code.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

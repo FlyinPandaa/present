@@ -84,6 +84,6 @@ export const DEFAULT_SESSION_SETTINGS: SessionSettings = {
   prompt1S: 180,
   prompt2S: 180,
   waitingRoomS: 180,
-  observeS: 180,
+  observeS: 120,
   practiceMode: false,
 };

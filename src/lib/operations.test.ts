@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Student } from "./store/model";
+import type { SessionEvent, Student } from "./store/model";
 import {
   formatEasternTime,
   formatRemovalLogLine,
@@ -26,8 +26,14 @@ describe("operations panels", () => {
       removedAt: "2026-10-01T18:00:00.000Z",
     });
     expect(formatEasternTime(removed.removedAt!)).toBe("2:00 PM ET");
-    expect(formatRemovalLogLine(removed)).toBe(
-      "Removed: Avery Kim at 2:00 PM ET — Off camera, Distracted",
+    const events: SessionEvent[] = [
+      { id: "one", studentId: removed.id, type: "prompt1_sent", at: "2026-10-01T17:45:00.000Z" },
+      { id: "two", studentId: removed.id, type: "prompt2_sent", at: "2026-10-01T17:48:00.000Z" },
+      { id: "three", studentId: removed.id, type: "moved_to_wr", at: "2026-10-01T17:51:00.000Z" },
+      { id: "four", studentId: removed.id, type: "return_message_sent", at: "2026-10-01T17:55:00.000Z" },
+    ];
+    expect(formatRemovalLogLine(removed, events)).toBe(
+      "Removal report — Avery Kim\nReason: Off camera, Distracted\nReminder: Take and paste a screenshot of the student's camera situation.\n1st check-in: 1:45 PM ET\n2nd check-in: 1:48 PM ET\nMoved to waiting room: 1:51 PM ET\nReturn/final reminder: 1:55 PM ET\nRemoved: 2:00 PM ET",
     );
   });
 });

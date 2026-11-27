@@ -8,13 +8,9 @@ const NOW = new Date("2026-10-01T18:00:00.000Z").getTime();
 describe("collectDueAlerts", () => {
   it.each([
     ["flagged", undefined, "prompt1_ready", "Prompt 1 ready for Avery Kim — copy and send now"],
-    ["prompt1_sent", 30, "prompt2_warning", "Prompt 2 due in 30s for Avery Kim"],
-    ["prompt2_sent", 30, "move_warning", "Move Avery Kim to waiting room in 30s"],
     ["waiting_room", 180, "waiting_message", "Send the waiting room message now"],
-    ["waiting_room", 30, "admit_warning", "Admit Avery Kim back in 30s"],
     ["waiting_room", 0, "admit_due", "Avery Kim is ready to admit back"],
     ["returned", 180, "return_message", "Send the return message to Avery Kim"],
-    ["returned", 30, "decision_warning", "Decide on Avery Kim: resolved or remove"],
     ["removed", undefined, "removal_recorded", "Removal recorded for Avery Kim"],
   ] as const)(
     "fires the expected workflow alert",
@@ -40,17 +36,9 @@ describe("collectDueAlerts", () => {
     expect(alerts[0].message).toContain("Ask to Turn On Camera");
   });
 
-  it("uses a removal decision warning for the vehicle path", () => {
+  it("does not fire a pre-deadline alert before the 10-second threshold", () => {
     const alerts = collectDueAlerts(
-      makeSession(makeStudent("prompt2_sent", 20, ["moving_vehicle"])),
-      NOW,
-    );
-    expect(alerts.map((alert) => alert.kind)).toEqual(["decision_warning"]);
-  });
-
-  it("does not fire a warning before its 30-second threshold", () => {
-    const alerts = collectDueAlerts(
-      makeSession(makeStudent("prompt1_sent", 31, ["out_of_frame"])),
+      makeSession(makeStudent("prompt1_sent", 11, ["out_of_frame"])),
       NOW,
     );
     expect(alerts).toEqual([]);
@@ -74,10 +62,6 @@ describe("collectDueAlerts", () => {
           message: expectedMessage,
         }),
       );
-      expect(alerts.map(({ kind }) => kind)).not.toContain("prompt2_warning");
-      expect(alerts.map(({ kind }) => kind)).not.toContain("move_warning");
-      expect(alerts.map(({ kind }) => kind)).not.toContain("admit_warning");
-      expect(alerts.map(({ kind }) => kind)).not.toContain("decision_warning");
     },
   );
 

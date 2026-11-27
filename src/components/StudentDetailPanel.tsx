@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { MessageCard } from "@/components/MessageCard";
-import { defaultTemplateStatus } from "@/lib/messages/build";
+import {
+  defaultTemplateStatus,
+} from "@/lib/messages/build";
 import type {
   SessionSettings,
   Student,
@@ -71,7 +73,7 @@ export function StudentDetailPanel({
 
   if (!student) {
     return (
-      <aside className="flex min-h-[266px] items-center justify-center rounded-[14px] border border-border bg-surface px-8 py-8 text-center xl:sticky xl:top-5 xl:self-start">
+      <aside className="flex min-h-44 items-center justify-center rounded-[14px] border border-border bg-surface px-6 py-6 text-center md:sticky md:top-4 md:self-start">
         <div>
           <p className="text-sm font-semibold text-text-2">Select a student</p>
           <p className="mt-1 text-xs text-text-muted">
@@ -98,7 +100,7 @@ export function StudentDetailPanel({
   };
 
   return (
-    <aside className="rounded-[14px] border border-border bg-bg xl:sticky xl:top-5 xl:max-h-[calc(100vh-116px)] xl:overflow-y-auto">
+    <aside className="min-w-0 rounded-[14px] border border-border bg-surface md:sticky md:top-4 md:max-h-[calc(100vh-32px)] md:overflow-y-auto">
       <div className="border-b border-border p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -204,25 +206,6 @@ export function StudentDetailPanel({
 
         {!readOnly && (
           <div className="space-y-3">
-            <PrimaryStageAction student={student} vehicle={vehicle} onAction={runAction} />
-
-            {active && (
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => runAction({ type: "resolve" })} className="h-10 rounded-[8px] border border-border text-sm font-semibold text-text-2 hover:bg-surface">
-                  Resolved
-                </button>
-                <button type="button" onClick={() => setShowClear((value) => !value)} aria-expanded={showClear} className="h-10 rounded-[8px] border border-border text-sm font-semibold text-text-2 hover:bg-surface">
-                  Mark Exception
-                </button>
-              </div>
-            )}
-
-            {vehicle && active && (
-              <button type="button" onClick={() => runAction({ type: "remove_now_safety" })} className="h-10 w-full rounded-[8px] border border-status-red text-sm font-semibold text-status-red hover:bg-status-red-bg">
-                Remove now (safety)
-              </button>
-            )}
-
             {showClear && active && (
               <div className="space-y-3 rounded-[10px] border border-border bg-surface p-4">
                 <label className="block text-xs font-semibold text-text-2">
@@ -261,26 +244,6 @@ export function StudentDetailPanel({
   );
 }
 
-function PrimaryStageAction({ student, vehicle, onAction }: { student: Student; vehicle: boolean; onAction: (action: WorkflowAction) => void }) {
-  const action = primaryAction(student, vehicle);
-  if (!action) return null;
-  return (
-    <button type="button" onClick={() => onAction(action.action)} className="h-11 w-full rounded-[8px] bg-accent text-sm font-semibold text-white hover:bg-accent-hover">
-      {action.label}
-    </button>
-  );
-}
-
-function primaryAction(student: Student, vehicle: boolean): { label: string; action: WorkflowAction } | null {
-  if (student.stage === "flagged") return { label: "Sent Prompt 1", action: { type: "prompt1_sent" } };
-  if (student.stage === "prompt1_sent") return { label: "Sent Prompt 2", action: { type: "prompt2_sent" } };
-  if (student.stage === "prompt2_sent") return vehicle
-    ? { label: "Remove from meeting", action: { type: "remove" } }
-    : { label: "Move to waiting room", action: { type: "moved_to_wr" } };
-  if (student.stage === "waiting_room") return { label: "Admit from waiting room", action: { type: "admitted" } };
-  if (student.stage === "returned") return { label: "Remove from meeting", action: { type: "remove" } };
-  return null;
-}
 
 function StepTracker({
   student,

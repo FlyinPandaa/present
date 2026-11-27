@@ -2,19 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { copyText } from "@/lib/clipboard";
+import { copyChatText, copyText } from "@/lib/clipboard";
 import { buildWaitingRoomMessage, formatMinuteMark } from "@/lib/messages/build";
 import {
   formatRemovalLogLine,
   latestWaitingRoomDeadline,
 } from "@/lib/operations";
-import type { Student } from "@/lib/store/model";
+import type { SessionEvent, Student } from "@/lib/store/model";
 import { statusLabel } from "@/lib/students";
 import { formatCountdown } from "@/lib/time";
 import type { WorkflowAction } from "@/lib/workflow/machine";
 
 type SessionOperationsProps = {
   students: Student[];
+  events: SessionEvent[];
   readOnly: boolean;
   onAction: (studentId: string, action: WorkflowAction) => string | null;
   onBulkAction: (studentIds: string[], action: WorkflowAction) => string | null;
@@ -23,6 +24,7 @@ type SessionOperationsProps = {
 
 export function SessionOperations({
   students,
+  events,
   readOnly,
   onAction,
   onBulkAction,
@@ -76,17 +78,22 @@ export function SessionOperations({
     const latestDeadline = latestWaitingRoomDeadline(waiting);
     if (!latestDeadline) return;
     onWaitingMessageInteraction(waiting.map(({ id }) => id));
-    const success = await copyText(
+    const success = await copyChatText(
       buildWaitingRoomMessage(formatMinuteMark(latestDeadline)),
     );
     setCopied(success ? "waiting" : null);
     if (!success) setError("Copy failed. Select the message from a student panel and copy it manually.");
   };
 
-  const removalLines = removed.map(formatRemovalLogLine);
+  const removalLines = removed.map((student) =>
+    formatRemovalLogLine(
+      student,
+      events.filter((event) => event.studentId === student.id),
+    ),
+  );
 
   return (
-    <section className="grid gap-5 lg:grid-cols-2" aria-label="Session operations">
+    <section className="grid gap-4" aria-label="Session operations">
       <div className="overflow-hidden rounded-[14px] border border-status-purple/30 bg-bg">
         <div className="flex items-center justify-between gap-3 border-b border-status-purple/20 bg-status-purple-bg px-4 py-3">
           <button
@@ -252,10 +259,13 @@ export function SessionOperations({
         ) : (
           <div id="removal-log-entries" className="divide-y divide-border">
             {removed.map((student) => {
-              const line = formatRemovalLogLine(student);
+              const line = formatRemovalLogLine(
+                student,
+                events.filter((event) => event.studentId === student.id),
+              );
               return (
                 <div key={student.id} className="p-4">
-                  <p className="font-mono text-xs leading-5 text-text-2">{line}</p>
+                  <pre className="whitespace-pre-wrap font-mono text-xs leading-5 text-text-2">{line}</pre>
                   <button
                     type="button"
                     onClick={async () => {

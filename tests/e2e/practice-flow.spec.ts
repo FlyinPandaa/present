@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import ExcelJS from "exceljs";
 
+import { createAccessCode } from "../../src/lib/access/control";
+
+test.setTimeout(45_000);
+
 const REQUIRED_HEADERS = [
   "Session Date",
   "Student Name",
@@ -13,12 +17,15 @@ const REQUIRED_HEADERS = [
   "Handoff Status",
   "TF Notes",
 ];
+const ACCESS_CODE_SECRET = "playwright-access-code-secret";
 
 test("practice flow ends with a correct Excel download", async ({ page }) => {
-  await page.goto("/");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/access");
   await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
-  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Access code").fill(await createAccessCode(ACCESS_CODE_SECRET));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/$/);
 
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -26,8 +33,7 @@ test("practice flow ends with a correct Excel download", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.getByRole("button", { name: "Use light theme" }).click();
 
-  await page.getByLabel("Zoom Meeting ID").fill("555 010 2026");
-  await page.getByRole("button", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Start today’s CamCheck" }).click();
   await expect(page).toHaveURL(/\/camcheck$/);
 
   await page.getByRole("button", { name: "Settings" }).click();
@@ -39,12 +45,35 @@ test("practice flow ends with a correct Excel download", async ({ page }) => {
   const quickAdd = page.getByLabel("Search or add a student");
   await quickAdd.fill("Jamie Park");
   await page.getByRole("button", { name: /Off camera/ }).click();
-  await quickAdd.press("Enter");
+  await page.getByRole("button", { name: "Add student", exact: true }).click();
 
-  await page.getByRole("button", { name: "Sent Prompt 1" }).click();
-  await page.getByRole("button", { name: "Sent Prompt 2" }).click();
-  await page.getByRole("button", { name: "Move to waiting room" }).click();
-  await page.getByRole("button", { name: "Admit from waiting room" }).click();
+  await page.getByRole("button", { name: "Prompt 1", exact: true }).click();
+  await expect(page.getByText(/Copied · 0:0[1-5]/)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("camera is off");
+  await expect(page.getByRole("button", { name: "Prompt 2", exact: true })).toBeVisible({
+    timeout: 7_000,
+  });
+
+  await page.getByRole("button", { name: "Prompt 2", exact: true }).click();
+  await expect(page.getByRole("button", { name: "1. Notice" })).toBeVisible({
+    timeout: 7_000,
+  });
+  await page.getByRole("button", { name: "Change progress to Prompt 1" }).click();
+  await page.getByRole("button", { name: "Confirm correction" }).click();
+  await page.getByRole("button", { name: "Prompt 2", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("Popping this message here once more");
+  await expect(page.getByRole("button", { name: "1. Notice" })).toBeVisible({
+    timeout: 7_000,
+  });
+  await page.getByRole("button", { name: "1. Notice" }).click();
+  await expect(page.getByRole("button", { name: "Notice copied" })).toBeVisible();
+  await page.getByRole("button", { name: "2. In room" }).click();
+  await page.getByRole("button", { name: "Admit", exact: true }).click();
+  await page.getByRole("button", { name: "1. Return" }).click();
   await page.getByRole("button", { name: "Resolved", exact: true }).click();
 
   const downloadPromise = page.waitForEvent("download");
@@ -53,7 +82,7 @@ test("practice flow ends with a correct Excel download", async ({ page }) => {
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toMatch(
-    /^present_555 010 2026_\d{4}-\d{2}-\d{2}\.xlsx$/,
+    /^present_camcheck_\d{4}-\d{2}-\d{2}\.xlsx$/,
   );
   const path = await download.path();
   expect(path).not.toBeNull();

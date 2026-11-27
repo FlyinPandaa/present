@@ -16,7 +16,7 @@ student to exporting the session report.*
 
 > **Practice-mode note:** This walkthrough uses 20-second timers, so alerts
 > appear frequently. In a live class, staff use configurable check-in timers
-> in the 3-5 minute range (the current default is 3 minutes), so alerts occur
+> in the 3-5 minute range (standard check-ins default to 3 minutes), so alerts occur
 > less often.
 
 ## The problem

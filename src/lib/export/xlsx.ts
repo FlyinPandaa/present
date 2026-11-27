@@ -68,7 +68,10 @@ function buildReportRow(session: Session, student: Student): string[] {
   const prompt1 = firstEvent(events, "prompt1_sent");
   const prompt2 = firstEvent(events, "prompt2_sent");
   const waitingRoomEvents = eventsOfType(events, "moved_to_wr");
-  const returnEvents = eventsOfType(events, "admitted");
+  const returnEvents = eventsOfType(events, "return_message_sent");
+  const recordedReturns = returnEvents.length > 0
+    ? returnEvents
+    : eventsOfType(events, "admitted");
   const removal = firstEvent(events, "remove") ?? firstEvent(events, "remove_now_safety") ?? latestCorrectionToRemoved(events);
 
   return [
@@ -84,7 +87,7 @@ function buildReportRow(session: Session, student: Student): string[] {
     student.clearedNote ?? "",
     String(student.flagCount),
     waitingRoomEvents.map((event) => formatEasternTimestamp(event.at)).join("\n"),
-    returnEvents.map((event) => formatEasternTimestamp(event.at)).join("\n"),
+    recordedReturns.map((event) => formatEasternTimestamp(event.at)).join("\n"),
     removal ? formatEasternTimestamp(removal.at) : "",
     student.removedVehicleEarly ? "Yes" : "No",
     student.stage === "cleared" ? "Yes" : "No",

@@ -131,8 +131,10 @@ return). Then "Student replied? Quick replies" rows with "Copy reply".
 time, owner, countdown; "Copy waiting room message" and "Mark admitted".
 Managers get checkboxes for bulk admit.
 
-**Removal log card:** mono lines "Removed: [Full name] at [h:mm AM/PM] ET —
-[status]", "Copy for Slack thread" per line and "Copy all".
+**Removal log card:** a compact, copyable Slack report per removed student:
+reason; first/second check-in, waiting-room, return/final-reminder, and
+removal timestamps; plus a reminder to attach the camera screenshot in Slack.
+Include "Copy for Slack thread" per entry and "Copy all".
 
 **Toasts:** top-right stack, max 3 visible, 6s, the student name bold, a
 "View" action that selects the student. Sound: one short soft ping.

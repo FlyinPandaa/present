@@ -57,7 +57,7 @@ type Session = {
   id: string;                    // `${meetingId}_${YYYY-MM-DD}`
   meetingId: string; date: string; startedAt: string;
   endedAt?: string; endReason?: 'manual' | 'auto';
-  settings: { prompt1S: 180; prompt2S: 180; waitingRoomS: 180; observeS: 180;
+  settings: { prompt1S: 180; prompt2S: 180; waitingRoomS: 180; observeS: 120;
               practiceMode: boolean; yourName?: string };
   rosterNames: string[];         // optional paste, autocomplete only
   students: Student[];
@@ -95,7 +95,8 @@ type Event = { id: string; studentId?: string; type: string; at: string; data?: 
 | prompt1_sent | `flagged` | `prompt1_sent` | prompt1S |
 | prompt2_sent | `prompt1_sent` | `prompt2_sent` | prompt2S |
 | moved_to_wr | `prompt2_sent` (not vehicle) | `waiting_room` | waitingRoomS |
-| admitted | `waiting_room` | `returned` | observeS |
+| admitted | `waiting_room` | `returned` | cleared |
+| return_message_sent | `returned` | `returned` | observeS |
 | resolve | any active stage | `resolved` | cleared |
 | mark Exception (type, note) | any active stage or new | `cleared` | cleared |
 | remove | `returned`; or `prompt2_sent` if vehicle | `removed` | cleared |
@@ -191,10 +192,12 @@ in the background (not minimized) and doesn't repeat after refresh.
 ### P6 · Waiting room queue & removal log
 Waiting room card: each waiting student with reason, admit time, countdown;
 "Copy waiting room message"; "Mark admitted"; checkboxes for bulk move/admit.
-Removal log: `Removed: [Full name] at [h:mm AM/PM] ET — [status]` lines with
-per-line copy and "Copy all".
-**Done when:** bulk-admitting 3 students records 3 events and starts 3
-observe timers.
+Removal log: a per-student Slack report with the reason; first/second
+check-in, waiting-room, return/final-reminder, and removal timestamps; plus a
+reminder to attach the camera screenshot in Slack. Include per-line copy and
+"Copy all".
+**Done when:** bulk-admitting 3 students records 3 events; sending the return
+message starts each student's observation timer.
 
 ### P7 · Export & rehearsal
 `export/xlsx.ts` with the columns in SPEC. The first ten columns use the exact

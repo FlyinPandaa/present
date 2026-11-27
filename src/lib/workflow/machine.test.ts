@@ -50,12 +50,15 @@ describe("workflow machine", () => {
     ).toBe("denied");
   });
 
-  it("admits a waiting student and starts observation", () => {
+  it("admits a waiting student, then starts observation when the return message is sent", () => {
     const result = apply(makeStudent({ stage: "waiting_room" }), {
       type: "admitted",
     });
     expect(result.student.stage).toBe("returned");
-    expect(result.student.timerEndsAt).toBe("2026-10-01T01:03:00.000Z");
+    expect(result.student.timerEndsAt).toBeUndefined();
+
+    const returned = apply(result.student, { type: "return_message_sent" });
+    expect(returned.student.timerEndsAt).toBe("2026-10-01T01:02:00.000Z");
   });
 
   it("resolves from every active stage and stops timers", () => {
@@ -87,6 +90,12 @@ describe("workflow machine", () => {
       cleared: true,
       note: "Confirmed two-device setup",
     });
+  });
+
+  it("marks an active student as an Exception when no specific reason is needed", () => {
+    const result = apply(makeStudent(), { type: "clear" });
+    expect(result.student.stage).toBe("cleared");
+    expect(result.student.clearedType).toBeUndefined();
   });
 
   it("removes a standard case only after return", () => {

@@ -12,16 +12,30 @@ import { SettingsDialog } from "@/components/SettingsDialog";
 import { StudentDetailPanel } from "@/components/StudentDetailPanel";
 import { StudentTable } from "@/components/StudentTable";
 import { downloadSessionWorkbook } from "@/lib/export/xlsx";
+import { copyChatText } from "@/lib/clipboard";
 import { playSoftPing } from "@/lib/alerts/sound";
 import { findExactNameMatch, normalizeName, parsePreferredName } from "@/lib/names";
 import { LocalStorageStore } from "@/lib/store/localStorageStore";
 import type {
   Session,
   SessionSettings,
+  Student,
   StudentStatus,
 } from "@/lib/store/model";
 import type { StudentFilter } from "@/lib/students";
 import type { WorkflowAction } from "@/lib/workflow/machine";
+import {
+  PROMPT_TIMER_DELAY_MS,
+  type PendingPrompt,
+  type PromptWorkflowAction,
+} from "@/lib/workflow/promptDelay";
+import {
+  buildPrompt1,
+  buildPrompt2,
+  deadlineMark,
+  defaultTemplateStatus,
+  effectiveTimerSeconds,
+} from "@/lib/messages/build";
 import { useSingleTabGuard } from "@/lib/tabs/useSingleTabGuard";
 import {
   ENDED_SESSION_RETENTION_MS,
@@ -45,11 +59,15 @@ export default function CamCheckPage() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [soundError, setSoundError] = useState<string | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const promptTimersRef = useRef(new Map<string, number>());
   const [messageTouchedAt, setMessageTouchedAt] = useState<Record<string, string>>({});
+  const [pendingPrompts, setPendingPrompts] = useState<Record<string, PendingPrompt>>({});
 
   useEffect(() => {
+    const promptTimers = promptTimersRef.current;
     return () => {
       if (audioContextRef.current) void audioContextRef.current.close();
+      promptTimers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
 
@@ -223,12 +241,63 @@ export default function CamCheckPage() {
     studentId: string,
     action: WorkflowAction,
   ): string | null => {
+    const pendingTimer = promptTimersRef.current.get(studentId);
+    if (pendingTimer !== undefined) {
+      window.clearTimeout(pendingTimer);
+      promptTimersRef.current.delete(studentId);
+      setPendingPrompts((current) => {
+        const remaining = { ...current };
+        delete remaining[studentId];
+        return remaining;
+      });
+    }
     const result = store.applyAction(session.id, studentId, action);
     setSession(result.session);
     if (result.transition.kind === "denied") {
       return result.transition.reason ?? "That action is not available right now.";
     }
     if (action.type === "reflag") setFilter("workflow");
+    return null;
+  };
+
+  const handlePromptAction = async (
+    student: Student,
+    action: PromptWorkflowAction,
+  ): Promise<string | null> => {
+    const studentId = student.id;
+    if (promptTimersRef.current.has(studentId)) {
+      return "The timer is already scheduled for this student.";
+    }
+
+    const templateStatus = defaultTemplateStatus(student);
+    const message = action.type === "prompt1_sent"
+      ? buildPrompt1(templateStatus)
+      : buildPrompt2(
+          student.parsedName,
+          templateStatus,
+          deadlineMark(
+            Date.now() + PROMPT_TIMER_DELAY_MS,
+            effectiveTimerSeconds(session.settings, "prompt2S"),
+          ),
+        );
+
+    if (!(await copyChatText(message))) {
+      return "Copy failed. Use the message card below to copy the text manually.";
+    }
+
+    const startsAt = Date.now() + PROMPT_TIMER_DELAY_MS;
+    setPendingPrompts((current) => ({ ...current, [studentId]: { action, startsAt } }));
+    const timer = window.setTimeout(() => {
+      promptTimersRef.current.delete(studentId);
+      const result = store.applyAction(session.id, studentId, action);
+      setSession(result.session);
+      setPendingPrompts((current) => {
+        const remaining = { ...current };
+        delete remaining[studentId];
+        return remaining;
+      });
+    }, PROMPT_TIMER_DELAY_MS);
+    promptTimersRef.current.set(studentId, timer);
     return null;
   };
 
@@ -252,7 +321,6 @@ export default function CamCheckPage() {
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg text-text">
       <Header
-        meetingId={session.meetingId}
         date={session.date}
         practiceMode={session.settings.practiceMode}
         readOnly={readOnly}
@@ -327,19 +395,44 @@ export default function CamCheckPage() {
         onAddStudent={handleAddStudent}
       />
 
-      <div className="border-b border-border bg-bg px-5 py-2.5 text-center text-xs text-text-muted">
+      <div className="hidden border-b border-border bg-bg px-5 py-2 text-center text-xs text-text-muted xl:block">
         Keep Present in its own window beside Zoom so alerts arrive on time.
       </div>
 
-      <section className="mx-auto grid max-w-[1440px] gap-5 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_420px] lg:px-8">
+      <section className="mx-auto grid max-w-[1440px] items-start gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(320px,42%)] xl:grid-cols-[minmax(0,1fr)_420px] lg:px-8">
+        <div className="contents md:block md:min-w-0">
         <StudentTable
           students={session.students}
+          settings={session.settings}
           query={query}
           filter={filter}
+          readOnly={readOnly}
           selectedStudentId={selectedStudentId}
+          pendingPrompts={pendingPrompts}
           onFilterChange={setFilter}
           onSelect={setSelectedStudentId}
+          onPromptAction={handlePromptAction}
+          onAction={handleWorkflowAction}
         />
+        <div className="order-3 min-w-0 border-t border-border pt-5 md:mt-6">
+          <SessionOperations
+            students={session.students}
+            events={session.events}
+            readOnly={readOnly}
+            onAction={handleWorkflowAction}
+            onBulkAction={handleBulkWorkflowAction}
+            onWaitingMessageInteraction={(studentIds) => {
+              const touchedAt = new Date().toISOString();
+              setMessageTouchedAt((current) => ({
+                ...current,
+                ...Object.fromEntries(
+                  studentIds.map((studentId) => [studentId, touchedAt]),
+                ),
+              }));
+            }}
+          />
+        </div>
+        </div>
         <StudentDetailPanel
           key={selectedStudent?.id ?? "empty"}
           student={selectedStudent}
@@ -356,23 +449,6 @@ export default function CamCheckPage() {
             }))
           }
         />
-        <div className="min-w-0 xl:col-span-2">
-          <SessionOperations
-            students={session.students}
-            readOnly={readOnly}
-            onAction={handleWorkflowAction}
-            onBulkAction={handleBulkWorkflowAction}
-            onWaitingMessageInteraction={(studentIds) => {
-              const touchedAt = new Date().toISOString();
-              setMessageTouchedAt((current) => ({
-                ...current,
-                ...Object.fromEntries(
-                  studentIds.map((studentId) => [studentId, touchedAt]),
-                ),
-              }));
-            }}
-          />
-        </div>
       </section>
 
       {settingsOpen && !readOnly && (
@@ -384,7 +460,6 @@ export default function CamCheckPage() {
       )}
       {endDialogOpen && !readOnly && (
         <EndSessionDialog
-          meetingId={session.meetingId}
           busy={ending}
           onCancel={() => setEndDialogOpen(false)}
           onConfirm={() => void handleEndSession()}

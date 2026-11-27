@@ -25,9 +25,10 @@ function sessionFixture(): Session {
       { id: "e3", studentId: "student-1", type: "prompt2_sent", at: "2026-10-01T16:05:00.000Z" },
       { id: "e4", studentId: "student-1", type: "moved_to_wr", at: "2026-10-01T16:08:00.000Z" },
       { id: "e5", studentId: "student-1", type: "admitted", at: "2026-10-01T16:11:00.000Z" },
-      { id: "e6", studentId: "student-1", type: "resolve", at: "2026-10-01T16:14:00.000Z" },
-      { id: "e7", studentId: "student-2", type: "student_flagged", at: "2026-10-01T16:02:00.000Z", data: { statuses: ["phone"] } },
-      { id: "e8", studentId: "student-2", type: "clear", at: "2026-10-01T16:03:00.000Z", data: { cleared: true, note: "Approved exception confirmed." } },
+      { id: "e6", studentId: "student-1", type: "return_message_sent", at: "2026-10-01T16:12:00.000Z" },
+      { id: "e7", studentId: "student-1", type: "resolve", at: "2026-10-01T16:14:00.000Z" },
+      { id: "e8", studentId: "student-2", type: "student_flagged", at: "2026-10-01T16:02:00.000Z", data: { statuses: ["phone"] } },
+      { id: "e9", studentId: "student-2", type: "clear", at: "2026-10-01T16:03:00.000Z", data: { cleared: true, note: "Approved exception confirmed." } },
     ],
     firedAlerts: [],
   };
@@ -46,7 +47,7 @@ describe("P7 session workbook", () => {
       undefined, "2026-10-01", "Jamie Park", "Off camera", "Taylor TF", "Sent",
       "10/01/2026, 12:02:00 PM EDT", "Sent", "10/01/2026, 12:05:00 PM EDT",
       "Resolved", "", "1", "10/01/2026, 12:08:00 PM EDT",
-      "10/01/2026, 12:11:00 PM EDT", "", "No", "No",
+      "10/01/2026, 12:12:00 PM EDT", "", "No", "No",
     ]);
   });
 

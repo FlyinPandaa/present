@@ -3,19 +3,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --present-bg: #ffffff;
-  --present-surface: #f8f9fb;
-  --present-subtle: #f2f4f7;
-  --present-border: #eaecf0;
-  --present-border-strong: #d0d5dd;
-  --present-text: #101828;
-  --present-text-2: #344054;
+  --present-bg: #edf0f8;
+  --present-surface: #ffffff;
+  --present-subtle: #eceef8;
+  --present-border: #dfe3f0;
+  --present-border-strong: #c4cbe0;
+  --present-text: #111b3e;
+  --present-text-2: #303d60;
   --present-text-muted: #475467;
   --present-placeholder: #667085;
-  --present-accent: #0e7c74;
-  --present-accent-hover: #095e58;
-  --present-accent-tint: #e6f4f2;
-  --present-selected-row: #f0faf8;
+  --present-accent: #454bd4;
+  --present-accent-hover: #3439b0;
+  --present-accent-tint: #e9eafe;
+  --present-selected-row: #f0f0ff;
   --present-red: #b42318;
   --present-red-bg: #fee4e2;
   --present-amber: #93370d;
@@ -32,19 +32,19 @@
 }
 
 .dark {
-  --present-bg: #0d1117;
-  --present-surface: #161b22;
-  --present-subtle: #1d242d;
-  --present-border: #30363d;
-  --present-border-strong: #49515c;
+  --present-bg: #0d1323;
+  --present-surface: #151d30;
+  --present-subtle: #202a42;
+  --present-border: #303c56;
+  --present-border-strong: #4b5874;
   --present-text: #e6edf3;
   --present-text-2: #c9d1d9;
   --present-text-muted: #9da7b3;
   --present-placeholder: #8b949e;
-  --present-accent: #2aa198;
-  --present-accent-hover: #43b8ae;
-  --present-accent-tint: #123b39;
-  --present-selected-row: #123b39;
+  --present-accent: #a7aaff;
+  --present-accent-hover: #c2c4ff;
+  --present-accent-tint: #292c5a;
+  --present-selected-row: #232951;
   --present-red: #ff7b72;
   --present-red-bg: rgb(255 123 114 / 15%);
   --present-amber: #e3b341;
@@ -58,6 +58,12 @@
   --present-gray: #9da7b3;
   --present-gray-bg: rgb(157 167 179 / 15%);
   color-scheme: dark;
+}
+
+/* Filled controls need a darker ink against the brighter dark-theme colors. */
+.dark :is(.bg-accent, .bg-status-red, .bg-status-purple, .bg-status-green).text-white,
+.dark .bg-accent .text-white {
+  color: #0d1117;
 }
 
 @theme inline {

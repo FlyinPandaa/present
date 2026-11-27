@@ -42,6 +42,7 @@ export function QuickAdd({
   const [choosingStatuses, setChoosingStatuses] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<StudentStatus | null>(null);
   const [nearMatchId, setNearMatchId] = useState<string | null>(null);
+  const [nearMatchApproved, setNearMatchApproved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -79,6 +80,7 @@ export function QuickAdd({
     setChoosingStatuses(false);
     setSelectedStatus(null);
     setNearMatchId(null);
+    setNearMatchApproved(false);
     setError(null);
   };
 
@@ -106,7 +108,7 @@ export function QuickAdd({
     }
 
     const near = findNearNameMatch(students, name);
-    if (near) {
+    if (near && !nearMatchApproved) {
       setNearMatchId(near.id);
       return;
     }
@@ -118,7 +120,18 @@ export function QuickAdd({
   const confirmAdd = () => {
     const name = query.trim();
     if (!name || !selectedStatus) {
-      setError("Choose one reason with keys 1–5.");
+      setError("Choose one reason before adding the student.");
+      return;
+    }
+
+    const exact = findExactNameMatch(students, name);
+    if (exact) {
+      openExisting(exact.id);
+      return;
+    }
+    const near = findNearNameMatch(students, name);
+    if (near && !nearMatchApproved) {
+      setNearMatchId(near.id);
       return;
     }
 
@@ -134,13 +147,13 @@ export function QuickAdd({
   };
 
   return (
-    <section className="relative z-20 border-b border-border bg-surface px-5 py-4 lg:px-8">
-      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-2.5">
+    <section className="relative z-20 border-b border-border bg-surface px-5 py-3 lg:px-8">
+      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-2">
         <label htmlFor="quick-add" className="text-sm font-semibold text-text-2">
           Search or add a student
         </label>
         <div className="relative w-full max-w-[760px]">
-          <div className="flex h-[54px] items-center gap-3 rounded-[14px] border border-border-strong bg-bg px-4 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_12px_rgba(16,24,40,0.06)] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent-tint">
+          <div className="flex h-11 items-center gap-3 rounded-[14px] border border-border-strong bg-bg px-4 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent-tint">
             <span className="text-xl text-accent" aria-hidden="true">
               ⌕
             </span>
@@ -175,7 +188,7 @@ export function QuickAdd({
               placeholder={
                 readOnly
                   ? "Search students in this read-only tab"
-                  : "Type a name: filters the list, or press Enter to add…"
+                  : "Type a name to search or add a student…"
               }
             />
             <kbd className="rounded-[6px] bg-subtle px-2 py-1 font-mono text-xs text-text-muted">
@@ -184,7 +197,7 @@ export function QuickAdd({
           </div>
 
           {suggestions.length > 0 && (
-            <div className="absolute inset-x-0 top-[58px] overflow-hidden rounded-[10px] border border-border bg-bg shadow-xl">
+            <div className="absolute inset-x-0 top-12 overflow-hidden rounded-[10px] border border-border bg-bg shadow-xl">
               <p className="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 Roster matches
               </p>
@@ -230,6 +243,16 @@ export function QuickAdd({
           })}
         </div>
 
+        {!readOnly && query.trim() && (
+          <button
+            type="button"
+            onClick={selectedStatus ? confirmAdd : beginAdd}
+            className="min-h-9 rounded-[9px] bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover focus-visible:ring-4 focus-visible:ring-accent-tint"
+          >
+            {selectedStatus ? "Add student" : "Choose reason"}
+          </button>
+        )}
+
         <div className="min-h-5 text-center text-xs">
           {error ? (
             <span className="font-medium text-status-red" role="alert">
@@ -237,7 +260,7 @@ export function QuickAdd({
             </span>
           ) : choosingStatuses ? (
             <span className="text-text-muted">
-              Choose one reason, then press Enter to add.
+              {selectedStatus ? "Choose Add student to confirm." : "Choose one reason to add the student."}
             </span>
           ) : null}
         </div>
@@ -263,6 +286,7 @@ export function QuickAdd({
                 onClick={() => {
                   setNearMatchId(null);
                   setChoosingStatuses(true);
+                  setNearMatchApproved(true);
                 }}
                 className="h-10 rounded-[9px] border border-border-strong px-4 text-sm font-semibold text-text-2 hover:bg-surface"
               >

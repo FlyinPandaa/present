@@ -302,7 +302,7 @@ describe("LocalStorageStore", () => {
     );
   });
 
-  it("bulk-admits three students, records three events, and starts three observe timers", () => {
+  it("bulk-admits three students and records three events", () => {
     const storage = new MemoryStorage();
     const store = new LocalStorageStore(storage);
     const started = store.startSession({
@@ -349,7 +349,7 @@ describe("LocalStorageStore", () => {
     ).toEqual(
       Array.from({ length: 3 }, () => ({
         stage: "returned",
-        timerEndsAt: "2026-10-01T18:03:00.000Z",
+        timerEndsAt: undefined,
       })),
     );
   });
